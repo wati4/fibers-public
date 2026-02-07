@@ -1,0 +1,79 @@
+(base) fabbasi@PI0009341:~$ cd examples/example-v05/
+(base) fabbasi@PI0009341:~/examples/example-v05$ python break_input_files.py ~/test_f/v05 1000000 ~/test_f/
+Created /home/fabbasi/test_f/v05-1.txt with 1561 polytopes
+(base) fabbasi@PI0009341:~/examples/example-v05$ poly.x -v -d -g ~/test_f/v05-1.txt ~/test_f/palp_processed_v05-1.txt
+(base) fabbasi@PI0009341:~/examples/example-v05$ julia
+               _
+   _       _ _(_)_     |  Documentation: https://docs.julialang.org
+  (_)     | (_) (_)    |
+   _ _   _| |_  __ _   |  Type "?" for help, "]?" for Pkg help.
+  | | | | | | |/ _` |  |
+  | | |_| | | | (_| |  |  Version 1.12.4 (2026-01-06)
+ _/ |\__'_|_|_|\__'_|  |  Official https://julialang.org release
+|__/                   |
+
+julia> using Pkg
+
+julia> Pkg.add("JSON3")
+   Resolving package versions...
+     Project No packages added to or removed from `~/.julia/environments/v1.12/Project.toml`
+    Manifest No packages added to or removed from `~/.julia/environments/v1.12/Manifest.toml`
+
+julia> exit()
+(base) fabbasi@PI0009341:~/examples/example-v05$ cd ../../fibers
+(base) fabbasi@PI0009341:~/fibers$ julia fibers.jl ~/test_f/palp_processed_v05-1.txt ~/test_f/v05-1-f.txt
+(base) fabbasi@PI0009341:~/fibers$ cd ../cytools/
+(base) fabbasi@PI0009341:~/cytools$ conda activate cytools
+(cytools) fabbasi@PI0009341:~/cytools$ python3 redundancy_test.py v05-1 ../test_f/ ../test_f/ ../fibers/ ../test_f/
+reading polys from KS
+intermediate data loaded
+toric base information loaded
+all prep done!
+100%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 1561/1561 [00:56<00:00, 27.49it/s]
+done!
+(cytools) fabbasi@PI0009341:~/cytools$ cd ../fibers
+(cytools) fabbasi@PI0009341:~/fibers$ julia add_automorphisms.jl ~/test_f/v05-1-f.txt ~/test_f/v05-1-r.dat ~/test_f/v05-1-aut.txt ~/test_f/v05-1.txt
+(cytools) fabbasi@PI0009341:~/fibers$ # that completes the production of the main results file.
+
+
+(cytools) fabbasi@PI0009341:~/fibers$  cd ../analysis
+(cytools) fabbasi@PI0009341:~/analysis$ # now looking at some analysis examples
+(cytools) fabbasi@PI0009341:~/analysis$ julia transformed_poly.jl ~/test_f/palp_processed_v05-1.txt ~/test_f/v05-1-tp-out.txt
+(cytools) fabbasi@PI0009341:~/analysis$ julia basis_change_matrix.jl ~/test_f/palp_processed_v05-1.txt ~/test_f/v05-1-basis-out.txt
+
+
+(cytools) fabbasi@PI0009341:~/analysis$ # note: in the following examples data from v29 also included, output files of these reorganization analysis not included in the examples directory
+
+(cytools) fabbasi@PI0009341:~/analysis$ python Hodge.py ~/test_f/ ~/test_f/Hodge/
+Processing 2 files in numerical order...
+Processing v05-1-aut.txt...
+Processing v29-1-aut.txt...
+
+Processing complete!
+Total entries processed: 2208
+Created/updated 875 Hodge number files
+(cytools) fabbasi@PI0009341:~/analysis$ python bases.py ~/test_f/ ~/test_f/bases/
+Processing 2 files in numerical order...
+Processing v05-1-aut.txt...
+  Created new file: bases-121-1.txt
+  ...
+  Created new file: bases-61072-1.txt
+Processing v29-1-aut.txt...
+  Created new file: bases-74-1.txt
+
+Processing complete!
+Total entries processed: 5596
+Created/updated 918 base files
+
+Bases with the most entries:
+  Base 27: 493 entries (1 files)
+  Base 15: 479 entries (1 files)
+  Base 28: 409 entries (1 files)
+  Base 72: 150 entries (1 files)
+  Base 49: 127 entries (1 files)
+  Base 2: 121 entries (1 files)
+  Base 4: 108 entries (1 files)
+  Base 50: 85 entries (1 files)
+  Base 3: 83 entries (1 files)
+  Base 16: 82 entries (1 files)
+(cytools) fabbasi@PI0009341:~/analysis$
